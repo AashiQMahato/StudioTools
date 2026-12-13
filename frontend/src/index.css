@@ -678,14 +678,14 @@
     }
 }
 
-/* Primary call to action: the uploader's pill button (features/file-upload StatusPill, idle).
-   Near-black and glossy in light mode, inverted in dark mode. Used by <Button color="primary"> and .studio-cta. */
+/* Primary call to action: the uploader's pill shape and gloss, in the design system's ink
+   (flips in dark mode through the tokens). Used by <Button color="primary">, .studio-cta and Export. */
 @layer components {
     .btn-pill {
         position: relative;
         border-radius: 999px;
-        background-color: #0e0e13;
-        color: #ffffff;
+        background-color: var(--color-bg-brand-solid);
+        color: var(--color-text-primary_on-brand);
         font-family: var(--font-display);
         font-weight: 600;
         letter-spacing: -0.01em;
@@ -703,17 +703,7 @@
 
         @media (hover: hover) {
             &:hover {
-                background-color: #24242c;
-            }
-        }
-
-        :where(.dark-mode) & {
-            background-color: #f5f5f7;
-            color: #0b0b12;
-            @media (hover: hover) {
-                &:hover {
-                    background-color: #ffffff;
-                }
+                background-color: var(--color-bg-brand-solid_hover);
             }
         }
     }

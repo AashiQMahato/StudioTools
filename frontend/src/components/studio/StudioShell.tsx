@@ -26,9 +26,13 @@ interface StudioContextValue {
     clearImage: () => void;
     /** An image is open: canvases show the round remove button. */
     hasImage: boolean;
+    /** Hands files to the tool, as if they had been picked (the upload card calls it once they are in). */
+    receive: (files: File[]) => void;
+    /** The tool's file types. */
+    accept?: string;
 }
 
-const StudioContext = createContext<StudioContextValue>({ openPicker: () => undefined, uploadError: null, clearImage: () => undefined, hasImage: false });
+const StudioContext = createContext<StudioContextValue>({ openPicker: () => undefined, uploadError: null, clearImage: () => undefined, hasImage: false, receive: () => undefined });
 export const useStudio = () => useContext(StudioContext);
 
 interface StudioShellProps {
@@ -115,7 +119,7 @@ export function StudioShell({ tool, actions, exportSlot, panel, panelLabel, chil
     const iconButton = STUDIO_ICON_BUTTON;
 
     return (
-        <StudioContext.Provider value={{ openPicker, uploadError: upload.error, clearImage: requestNewImage, hasImage: Boolean(original) }}>
+        <StudioContext.Provider value={{ openPicker, uploadError: upload.error, clearImage: requestNewImage, hasImage: Boolean(original), receive, accept: upload.inputProps.accept }}>
             <div className="studio-shell flex min-h-dvh flex-col lg:h-dvh" style={{ "--accent": TOOL_ACCENT[tool] ?? "var(--brand-solid)" } as CSSProperties}>
                 <input {...upload.inputProps} aria-hidden />
                 {onFiles && (
@@ -198,8 +202,8 @@ export function StudioShell({ tool, actions, exportSlot, panel, panelLabel, chil
                     )}
                 </div>
 
-                {/* Drop anywhere: the whole studio is the target. */}
-                <div aria-hidden={!dragging} className={cn("pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6 transition-opacity duration-200", dragging ? "opacity-100" : "opacity-0")}>
+                {/* Drop anywhere: the whole studio is the target. Not over the upload card, which shows the drop itself. */}
+                <div aria-hidden={!(dragging && working)} className={cn("pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-6 transition-opacity duration-200", dragging && working ? "opacity-100" : "opacity-0")}>
                     <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--page-bg)_72%,transparent)] backdrop-blur-md" />
                     <div className="relative flex size-full items-center justify-center rounded-[1.75rem] border-2 border-dashed border-[var(--accent)]">
                         <p className="glass flex items-center gap-2.5 rounded-full px-5 py-3 text-tile text-primary">
@@ -353,9 +357,11 @@ function usePageDrop(receive: (files: File[]) => void) {
         };
         const onDrop = (event: DragEvent) => {
             if (!hasFiles(event)) return;
-            event.preventDefault();
             depth = 0;
             setDragging(false);
+            // The upload card took the drop itself; it hands the files over once they are in.
+            if (event.defaultPrevented) return;
+            event.preventDefault();
             const files = Array.from(event.dataTransfer?.files ?? []);
             if (files.length) receive(files);
         };

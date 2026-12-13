@@ -26,6 +26,7 @@
     /* Geist for Latin, Noto Sans Devanagari for Nepali, the platform font as fallback. */
     --font-body: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-display: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-text: var(--font-body);
     --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* Palette */
@@ -674,6 +675,47 @@
 
     &:hover {
         background-color: var(--color-bg-brand-solid_hover);
+    }
+}
+
+/* Primary call to action: the uploader's pill button (features/file-upload StatusPill, idle).
+   Near-black and glossy in light mode, inverted in dark mode. Used by <Button color="primary"> and .studio-cta. */
+@layer components {
+    .btn-pill {
+        position: relative;
+        border-radius: 999px;
+        background-color: #0e0e13;
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition: background-color 150ms ease-out;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.06) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+            pointer-events: none;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: #24242c;
+            }
+        }
+
+        :where(.dark-mode) & {
+            background-color: #f5f5f7;
+            color: #0b0b12;
+            @media (hover: hover) {
+                &:hover {
+                    background-color: #ffffff;
+                }
+            }
+        }
     }
 }
 
@@ -1581,51 +1623,17 @@
 
 /* ------------------------------------------------------------------ Studio (tool workspace) */
 
-/* The empty state's target: a dashed outline over a faint warm wash; it warms when the pointer is on it. */
-.studio-drop {
-    border: 1.5px dashed color-mix(in srgb, var(--brand-solid) 26%, var(--card-line));
-    background:
-        radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--brand-solid) 6%, transparent), transparent),
-        var(--color-bg-primary);
-    transition:
-        border-color 200ms ease-out,
-        background-color 200ms ease-out;
-
-    @media (hover: hover) {
-        &:hover {
-            border-color: color-mix(in srgb, var(--brand-solid) 55%, transparent);
-        }
-    }
-}
-.studio-drop-art {
-    transition: translate 450ms var(--ease-spring);
-
-    @media (hover: hover) {
-        .studio-drop:hover & {
-            translate: 0 -3px;
-        }
-    }
-}
-
-/* The main action: the brand indigo, a light-catching top edge, pressed in at once on touch-down. */
+/* The main action: the site pill (.btn-pill), pressed in at once (feedback on touch-down, not release). */
 .studio-cta {
-    background: linear-gradient(180deg, #6377f0, #4f62e3);
-    box-shadow:
-        0 10px 24px -12px rgb(83 103 232 / 0.75),
-        inset 0 1px 0 rgb(255 255 255 / 0.22),
-        inset 0 0 0 1px rgb(0 0 0 / 0.06);
     transition:
         scale 450ms var(--ease-spring),
-        box-shadow 200ms ease-out,
+        background-color 150ms ease-out,
         filter 200ms ease-out;
 
     @media (hover: hover) {
         :is(a, button):hover > &,
         &:is(a, button):hover {
             filter: brightness(1.06);
-            box-shadow:
-                0 14px 30px -12px rgb(83 103 232 / 0.85),
-                inset 0 1px 0 rgb(255 255 255 / 0.22);
         }
     }
     :is(a, button):active > &,
@@ -1637,7 +1645,6 @@
         cursor: not-allowed;
         filter: grayscale(0.6);
         opacity: 0.5;
-        box-shadow: none;
     }
 }
 
@@ -1717,10 +1724,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .studio-drop-art,
-    .studio-drop:hover .studio-drop-art {
-        translate: none;
-    }
     .studio-cta,
     /* The workspace: paper around the work, the top bar a strip of glass over it. */
 .studio-shell {

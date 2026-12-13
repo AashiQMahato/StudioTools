@@ -1,4 +1,4 @@
-import { FileImage, FileStack, Image as ImageIcon, Layers, Sparkles, Star } from "lucide-react";
+import { FileImage, Image as ImageIcon, Star } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PanelArt, ToolbarSelect } from "@/components/studio/StudioParts";
@@ -64,11 +64,6 @@ export function ToImagesPage() {
                 hint: copy.intro,
                 limits: t.documents.pdfLimits(MAX_PDF_MB),
                 headline: copy.headline,
-                features: [
-                    { icon: Layers, ...copy.features[0]! },
-                    { icon: FileStack, ...copy.features[1]! },
-                    { icon: Sparkles, ...copy.features[2]! },
-                ],
             }}
             intro={copy.guide}
             guide={{ art: <PanelArt from="pdf" to="images" />, formats: FORMATS.map((value) => (value === "webp" ? "WebP" : value.toUpperCase())), tip: copy.tip }}

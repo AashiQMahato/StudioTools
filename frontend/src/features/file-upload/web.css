@@ -1,0 +1,126 @@
+/*
+ * File Upload — desktop stage (well, folder strip, upload panel). Shares every variable and the
+ * well / tile / row / pill styles with the mobile card (file-upload.css); this file only lays out
+ * the page. --wake dims the rest of the page while files hover over the well.
+ */
+.sl-up.sl-up-web {
+  --page: #f6f6f9;
+  --line: rgba(17, 17, 34, 0.08);
+  --panel-top: #ffffff;
+  --panel-bottom: #fafafc;
+  --field: #f4f5f8;
+
+  width: 1200px;
+  height: 602px; /* STAGE_H in FileUploadWeb.tsx */
+  padding: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 45% at 30% 45%, color-mix(in srgb, var(--accent) 7%, transparent) 0%, transparent 70%),
+    var(--page);
+  box-shadow: none;
+}
+
+.sl-up.sl-up-web[data-theme='dark'] {
+  --page: #121216;
+  --line: rgba(255, 255, 255, 0.08);
+  --panel-top: #232329;
+  --panel-bottom: #1b1b20;
+  --field: #1a1a1f;
+  box-shadow: none;
+}
+
+/* everything except the well steps back while files hover over it */
+.sl-up-web [data-dim] {
+  opacity: calc(1 - var(--wake) * 0.42);
+}
+
+/* --- the upload panel (right column) --------------------------------------------- */
+.sl-up-web__panel {
+  /* positioned by the page (absolute); no position here, or it beats the utility class */
+  padding: 22px 24px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-bottom) 100%);
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 24px -10px rgba(20, 24, 60, 0.12),
+    0 40px 80px -36px rgba(24, 34, 90, 0.3);
+}
+
+.sl-up-web[data-theme='dark'] .sl-up-web__panel {
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 30px -12px rgba(0, 0, 0, 0.6),
+    0 50px 90px -36px rgba(0, 0, 0, 0.8);
+}
+
+/* --- the well on the page ------------------------------------------------------------ */
+.sl-up-web .sl-up__well {
+  box-shadow:
+    inset 0 2px 5px rgba(20, 28, 70, 0.07),
+    inset 0 12px 24px -16px rgba(20, 28, 70, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px var(--line),
+    0 0 calc(var(--glow) * 80px) calc(var(--glow) * 4px) color-mix(in srgb, var(--ok-color) calc(var(--glow) * 32%), transparent);
+}
+
+.sl-up-web__corner {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* --- folder strip ---------------------------------------------------------------------------- */
+.sl-up-web__card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 144px;
+  border-radius: 18px;
+  padding: 6px 6px 0;
+  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
+  box-shadow:
+    0 0 0 1px var(--line),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 18px -12px rgba(20, 24, 60, 0.28);
+}
+
+.sl-up-web[data-theme='dark'] .sl-up-web__card {
+  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 20px -12px rgba(0, 0, 0, 0.7);
+}
+
+.sl-up-web__thumb {
+  position: relative;
+  height: 86px;
+  border-radius: 13px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(80% 70% at 50% 20%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, #f7f8fc), color-mix(in srgb, var(--accent) 15%, #eceff7));
+}
+
+.sl-up-web[data-theme='dark'] .sl-up-web__thumb {
+  background:
+    radial-gradient(80% 70% at 50% 20%, rgba(255, 255, 255, 0.07), transparent 70%),
+    linear-gradient(160deg, #26262d, color-mix(in srgb, var(--accent) 14%, #17171c));
+}
+
+.sl-up-web[data-theme='dark'] .sl-up__well {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 12px 24px -16px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--line),
+    0 0 calc(var(--glow) * 80px) calc(var(--glow) * 4px) color-mix(in srgb, var(--ok-color) calc(var(--glow) * 36%), transparent);
+}

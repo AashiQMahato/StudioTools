@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowRight, CloudOff, CheckCircle2, ChevronDown, CircleAlert, Clipboard, Coffee, CloudUpload, FileImage, FileText, Image as ImageIcon, ImagePlus, Info, Lightbulb, Lock, type LucideIcon, RotateCcw, Sparkles, X } from "lucide-react";
+import { AlertCircle, ArrowRight, CloudOff, CheckCircle2, ChevronDown, CircleAlert, Coffee, FileImage, FileText, Image as ImageIcon, Info, Lightbulb, type LucideIcon, RotateCcw, X } from "lucide-react";
 import { type PointerEvent, type ReactNode, useId, useRef, useState } from "react";
 import { CompareSlider } from "@/components/common/CompareSlider";
 import { Segmented } from "@/components/common/Segmented";
@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils/cn";
 import type { ImageDimensions } from "@/types/image";
 import { useT } from "@/i18n";
 import { useSupport } from "@/store/useSupport";
+import { ScaledFileUpload } from "@/features/file-upload";
+import { MAX_PDF_MB } from "@/features/documents/limits";
 import { useStudio } from "./StudioShell";
 
 /**
@@ -20,44 +22,27 @@ export function StudioCanvas({ children, className, clearable = true }: { childr
     return <div className={cn("relative flex h-[58svh] min-h-[20rem] flex-col overflow-hidden rounded-xl border border-[var(--card-line)] bg-secondary has-[.studio-drop]:max-lg:h-auto has-[.studio-drop]:max-lg:min-h-0 has-[.studio-drop]:max-lg:border-0 has-[.studio-drop]:max-lg:bg-transparent lg:h-auto lg:min-h-0 lg:flex-1", className)}>{hasImage && clearable && <ClearImageX />}{children}</div>;
 }
 
-export interface DropFeature {
-    icon: LucideIcon;
-    title: string;
-    detail: string;
-}
-
 interface StudioDropzoneProps {
     title: string;
     hint: string;
+    /** Formats and size limit, shown in the upload card's corner. */
     limits?: string;
-    /** What the tool takes: picks the picture and the button's words. */
-    kind?: "image" | "pdf";
     /** A headline with one word in the accent colour, instead of the plain title. */
     headline?: { lead: string; accent: string; tail?: string };
-    /** The button's label (defaults to choosing an image). */
-    actionLabel?: string;
-    /** Several files at once (the drag hint says "files"). */
-    many?: boolean;
-    /** What the tool offers, as a row of chips under the button. */
-    features?: readonly DropFeature[];
 }
 
 /**
- * The empty state every tool shares: a picture of what the tool does, one clear target, and the ways
- * in (drop, paste, choose). The whole card is the target; the button is what it looks like.
+ * The empty state every tool shares: the tool's headline, then the cloud upload card. The card lets
+ * through files up to the largest any tool takes (PDFs); the tool's own check still applies after. Files dropped on
+ * it or browsed go up into the cloud, land in its folder strip, and then open in the tool.
  */
-export function StudioDropzone({ title, hint, limits, kind = "image", headline, actionLabel, many = false, features }: StudioDropzoneProps) {
+export function StudioDropzone({ title, hint, limits, headline }: StudioDropzoneProps) {
     const t = useT();
-    const { openPicker, uploadError } = useStudio();
+    const { receive, accept, uploadError } = useStudio();
     return (
-        <div className="animate-enter flex flex-1 overflow-y-auto p-3 [--i:-1] sm:p-6">
-            <button
-                type="button"
-                onClick={openPicker}
-                className="studio-drop group m-auto flex w-full max-w-2xl cursor-pointer flex-col items-center rounded-[1.75rem] px-5 py-8 text-center outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-10 sm:py-12"
-            >
-                <DropArt kind={kind} />
-                <span className="mt-6 text-[1.5rem] leading-tight font-semibold tracking-[-0.025em] text-balance text-primary sm:text-[1.875rem]">
+        <div className="studio-drop animate-enter flex flex-1 flex-col overflow-y-auto p-3 [--i:-1] sm:p-6">
+            <div className="m-auto flex w-full max-w-[1200px] flex-col items-center text-center">
+                <h2 className="text-[1.5rem] leading-tight font-semibold tracking-[-0.025em] text-balance text-primary sm:text-[1.875rem]">
                     {headline ? (
                         <>
                             {headline.lead} <span className="hero-accent">{headline.accent}</span>
@@ -66,86 +51,16 @@ export function StudioDropzone({ title, hint, limits, kind = "image", headline, 
                     ) : (
                         title
                     )}
-                </span>
-                <span className="mt-3 max-w-md text-sm leading-relaxed text-pretty text-tertiary sm:text-md">{hint}</span>
-                <span className="studio-cta mt-7 inline-flex h-12 items-center gap-2.5 rounded-full px-6 text-md font-semibold text-white">
-                    {kind === "pdf" ? <CloudUpload className="size-5" aria-hidden /> : <ImagePlus className="size-5" aria-hidden />}
-                    {actionLabel ?? t.common.chooseImage}
-                </span>
-                <span className="mt-3 text-sm text-tertiary [@media(hover:none)]:hidden">{many ? t.studio.dragHintMany : t.studio.dragHint}</span>
-
-                {features && features.length > 0 && (
-                    <span className="mt-8 grid w-full max-w-xl grid-cols-1 gap-3 rounded-2xl bg-secondary p-3 text-left sm:grid-cols-3 sm:p-4">
-                        {features.map(({ icon: Icon, title: featureTitle, detail }) => (
-                            <span key={featureTitle} className="flex items-center gap-3">
-                                <span className="grid size-9 shrink-0 place-items-center rounded-[0.625rem] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[var(--accent)]">
-                                    <Icon className="size-[1.125rem]" strokeWidth={1.9} aria-hidden />
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="block text-sm font-semibold text-primary">{featureTitle}</span>
-                                    <span className="block text-xs text-tertiary">{detail}</span>
-                                </span>
-                            </span>
-                        ))}
-                    </span>
-                )}
-
-                <span className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-quaternary">
-                    <span>{limits ?? t.common.uploadHint}</span>
-                    <span className="inline-flex items-center gap-1.5 [@media(hover:none)]:hidden">
-                        <Clipboard className="size-3.5" aria-hidden />
-                        {t.upload.pasteChip}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                        <Lock className="size-3.5" aria-hidden />
-                        {t.upload.neverStored}
-                    </span>
-                </span>
-            </button>
+                </h2>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-pretty text-tertiary sm:text-md">{hint}</p>
+                <ScaledFileUpload className="mt-6 w-full text-left" accept={accept} note={limits ?? t.common.uploadHint} maxBytes={MAX_PDF_MB * 1024 * 1024} onComplete={receive} />
+            </div>
             {uploadError && (
-                <p role="alert" className="sr-only">
+                <p role="alert" className="mt-3 text-center text-sm font-medium text-error-primary">
                     {uploadError}
                 </p>
             )}
         </div>
-    );
-}
-
-/** The empty state's picture: a document becoming an image, or a photo being worked on. Decorative. */
-function DropArt({ kind }: { kind: "image" | "pdf" }) {
-    return (
-        <span aria-hidden className="studio-drop-art relative block h-32 w-56 sm:h-36 sm:w-64">
-            <span className="absolute top-6 left-6 size-20 rounded-full bg-[#C9E8F5]/60 blur-xl dark:bg-[#36A5D6]/25" />
-            <span className="absolute right-6 bottom-2 size-20 rounded-full bg-[#E2D9FB]/70 blur-xl dark:bg-[#8866E8]/25" />
-            {kind === "pdf" ? (
-                <>
-                    <span className="absolute top-1 left-[22%] flex h-28 w-22 -rotate-6 flex-col rounded-xl border border-white/80 bg-white p-2.5 shadow-[0_16px_32px_-14px_rgb(30_41_59/0.4)] sm:h-30 dark:border-white/10 dark:bg-[#1c1f2b]">
-                        <span className="grid h-12 place-items-center rounded-lg bg-linear-to-br from-[#EE8B93] to-[#D9606B] text-white">
-                            <FileText className="size-6" strokeWidth={1.8} />
-                        </span>
-                        <span className="mt-2.5 h-1.5 w-[80%] rounded-full bg-[#E8E5DD] dark:bg-white/15" />
-                        <span className="mt-1.5 h-1.5 w-[60%] rounded-full bg-[#E8E5DD] dark:bg-white/15" />
-                    </span>
-                    <span className="absolute top-10 right-[16%] grid h-18 w-22 rotate-6 place-items-center rounded-xl bg-linear-to-br from-[#7A8CF2] to-[#4256D6] shadow-[0_16px_32px_-12px_rgb(83_103_232/0.55)] ring-4 ring-white dark:ring-[#1c1f2b]">
-                        <ImageIcon className="size-8 text-white" strokeWidth={1.6} />
-                    </span>
-                </>
-            ) : (
-                <>
-                    <span className="absolute top-2 left-[24%] h-26 w-36 -rotate-6 overflow-hidden rounded-xl shadow-[0_16px_32px_-14px_rgb(30_41_59/0.45)] ring-4 ring-white dark:ring-[#1c1f2b]">
-                        <span className="absolute inset-0 bg-linear-to-b from-[#FDE68A] via-[#F9A8D4] to-[#B7BFFF]" />
-                        <span className="absolute top-3 right-6 size-6 rounded-full bg-[#FEF3C7]" />
-                        <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[55%] w-full">
-                            <path d="M0 60V38l22-20 16 14 20-24 42 34v18z" fill="#5367E8" opacity="0.85" />
-                            <path d="M0 60V46l30-16 22 14 18-10 30 18v8z" fill="#3F4FC8" />
-                        </svg>
-                    </span>
-                    <span className="absolute top-12 right-[16%] grid size-14 rotate-6 place-items-center rounded-xl bg-linear-to-br from-[#A68CF2] to-[#7A58E0] text-white shadow-[0_16px_32px_-12px_rgb(122_88_224/0.55)]">
-                        <Sparkles className="size-6" strokeWidth={1.8} />
-                    </span>
-                </>
-            )}
-        </span>
     );
 }
 

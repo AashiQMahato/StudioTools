@@ -29,7 +29,6 @@ export const en = {
         tryAgain: "Try again",
         startOver: "Start over",
         replace: "Replace",
-        chooseImage: "Choose image",
         chooseAnother: "Choose another image",
         openAnother: "Open another image",
         closeImage: "Close image",
@@ -197,8 +196,6 @@ export const en = {
         orChoose: "or",
         chooseAFile: "choose a file",
         dropToOpen: "Drop to open",
-        pasteChip: "Paste from clipboard",
-        neverStored: "Never stored",
     },
 
     hero: {
@@ -298,18 +295,9 @@ export const en = {
     },
 
     workflow: {
-        badge: "Workflow",
-        title: "Better images in three simple steps",
-        description: "Each step is designed for speed and clarity — from your original to the finished file.",
-        getStarted: "Get started",
-        steps: [
-            { title: "Upload your image", description: "Drop, paste or choose a JPG, PNG or WebP up to 10 MB. It opens instantly — no account needed." },
-            { title: "Pick a tool", description: "Remove the background, upscale, crop or adjust. See the result right away and compare it with the original." },
-            { title: "Download", description: "Save the result at full quality — a transparent PNG, a sharper upscale or your edited photo." },
-        ],
-        dropHere: "Drop an image here",
-        formats: "JPG, PNG or WebP",
-        backgroundRemoved: "Background removed",
+        badge: "Upload",
+        title: "Drop your files on the cloud",
+        description: "Drag images, PDFs or videos onto the cloud, or browse for them — up to 50 MB each. Files stay in your browser.",
     },
 
     editorSection: {
@@ -810,8 +798,6 @@ export const en = {
         supportedFormats: "Supported formats",
         proTip: "Pro tip",
         dismissTip: "Dismiss tip",
-        dragHint: "or drag and drop your file here",
-        dragHintMany: "or drag and drop your files here",
         settings: "Settings",
         dropTitle: "Drop an image here, or choose one",
         errorTitle: "Something went wrong",
@@ -1643,9 +1629,6 @@ export const en = {
             loading: "Opening PDF…",
         },
         dropPdf: "Drop a PDF here, or choose one",
-        uploadPdf: "Upload PDF",
-        uploadPdfs: "Upload PDFs",
-        uploadImages: "Upload images",
         dropPdfs: "Drop PDFs here, or choose them",
         dropImages: "Drop images here, or choose them",
         pdfLimits: (mb: number) => `PDF · up to ${mb} MB`,
@@ -1784,11 +1767,6 @@ export const en = {
             gridLabel: "Pages",
             headline: { lead: "Convert your PDF to", accent: "images", tail: "with just a few clicks" },
             intro: "Upload a PDF, choose your settings, and turn each page into a high-quality image (JPG, PNG or WebP).",
-            features: [
-                { title: "Multiple formats", detail: "JPG, PNG or WebP" },
-                { title: "Choose your pages", detail: "All pages or a range" },
-                { title: "High quality", detail: "Up to 300 dpi" },
-            ],
             guide: [
                 { title: "Upload your PDF", detail: "Choose a file from your device, or drag and drop it." },
                 { title: "Select pages", detail: "Convert every page, or only the ones you pick." },

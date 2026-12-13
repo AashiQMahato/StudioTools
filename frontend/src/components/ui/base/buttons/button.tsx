@@ -53,13 +53,8 @@ const styles = sortCx({
 
     colors: {
         primary: {
-            root: [
-                "bg-brand-solid text-primary_on-brand shadow-xs-skeuomorphic ring-1 ring-transparent ring-inset hover:bg-brand-solid_hover data-loading:bg-brand-solid_hover",
-                // Inner border gradient
-                "before:absolute before:inset-px before:border before:border-white/12 before:mask-b-from-0%",
-                // Icon styles
-                "*:data-icon:text-primary_on-brand/60 hover:*:data-icon:text-primary_on-brand/70",
-            ].join(" "),
+            // The uploader's pill (see .btn-pill in index.css): fully round, near-black, glossy.
+            root: ["btn-pill rounded-full before:rounded-full", "*:data-icon:opacity-80 hover:*:data-icon:opacity-90"].join(" "),
         },
         secondary: {
             root: [

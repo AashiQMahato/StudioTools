@@ -152,7 +152,7 @@ export function DocumentScannerPage() {
             ) : pages.length === 0 ? (
                 <>
                     <StudioCanvas>
-                        <StudioDropzone title={copy.dropTitle} hint={t.studio.intros.documentScanner.hint} limits={t.documents.imageLimits} actionLabel={t.documents.uploadImages} many />
+                        <StudioDropzone title={copy.dropTitle} hint={t.studio.intros.documentScanner.hint} limits={t.documents.imageLimits} />
                     </StudioCanvas>
                     <div className="flex flex-wrap justify-center gap-2">
                         <Button size="lg" color="secondary" iconLeading={Camera} onPress={() => setCamera(true)} className="press-scale pointer-coarse:min-h-12">

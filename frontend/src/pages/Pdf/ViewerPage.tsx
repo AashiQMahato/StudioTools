@@ -51,7 +51,7 @@ export function ViewerPage() {
                 <SinglePdfWorkspace pdf={pdf}>{({ document, sizes }) => <PdfViewer key={pdf.id} file={pdf.file!} document={document} sizes={sizes} onDetails={() => setSheet(true)} />}</SinglePdfWorkspace>
             ) : (
                 <StudioCanvas>
-                    <StudioDropzone title={t.documents.dropPdf} hint={copy.hint} limits={t.documents.pdfLimits(MAX_PDF_MB)} kind="pdf" actionLabel={t.documents.uploadPdf} />
+                    <StudioDropzone title={t.documents.dropPdf} hint={copy.hint} limits={t.documents.pdfLimits(MAX_PDF_MB)} />
                 </StudioCanvas>
             )}
             {pdf.problem && <StudioNotice notice={{ tone: "error", text: pdf.problem }} />}

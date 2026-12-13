@@ -1,6 +1,6 @@
 import { CloudUpload, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { type DropFeature, type GuideStep, type Notice, PanelBody, PanelIntro, StudioActions, StudioCanvas, StudioDropzone, StudioNotice } from "@/components/studio/StudioParts";
+import { type GuideStep, type Notice, PanelBody, PanelIntro, StudioActions, StudioCanvas, StudioDropzone, StudioNotice } from "@/components/studio/StudioParts";
 import { useStudio } from "@/components/studio/StudioShell";
 import { BottomSheet } from "@/components/studio/BottomSheet";
 import { Button } from "@/components/ui/base/buttons/button";
@@ -19,7 +19,7 @@ interface DocumentToolLayoutProps {
     many?: boolean;
     /** No files yet: the drop zone. */
     empty: boolean;
-    drop: { title: string; hint: string; limits: string; headline?: { lead: string; accent: string; tail?: string }; features?: readonly DropFeature[] };
+    drop: { title: string; hint: string; limits: string; headline?: { lead: string; accent: string; tail?: string } };
     /** How the tool works (the panel before there are files): plain steps, or titled ones with formats, a tip and a picture. */
     intro: readonly GuideStep[];
     guide?: { art?: ReactNode; formats?: readonly string[]; tip?: string };
@@ -59,8 +59,6 @@ export function DocumentToolLayout({ tool, accept, onFiles, many = false, empty,
     const working = !running && !done;
     const failure: Notice | null = job.phase === "failed" ? { tone: "error", text: errorMessage(t, job.error) } : null;
     const shown = failure ?? notice ?? null;
-    const pdf = accept.includes("pdf");
-    const uploadLabel = pdf ? (many ? t.documents.uploadPdfs : t.documents.uploadPdf) : t.documents.uploadImages;
 
     return (
         <DocumentStudio
@@ -93,7 +91,7 @@ export function DocumentToolLayout({ tool, accept, onFiles, many = false, empty,
             {!empty && working && toolbar}
             <StudioCanvas>
                 {empty ? (
-                    <StudioDropzone title={drop.title} hint={drop.hint} limits={drop.limits} kind={pdf ? "pdf" : "image"} headline={drop.headline} features={drop.features} actionLabel={uploadLabel} many={many} />
+                    <StudioDropzone title={drop.title} hint={drop.hint} limits={drop.limits} headline={drop.headline} />
                 ) : running ? (
                     <div className="flex flex-1 items-center justify-center overflow-y-auto">
                         <JobProgress state={job} title={runningTitle} onCancel={job.cancel} />
@@ -159,7 +157,7 @@ function CommandBar({ upload, settings, secondary, action, actionDisabled }: { u
             )}
             <div className="ml-auto hidden items-center gap-2 lg:flex">
                 {secondary}
-                <button type="button" onClick={action.onPress} disabled={actionDisabled} className="studio-cta flex h-12 cursor-pointer items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2">
+                <button type="button" onClick={action.onPress} disabled={actionDisabled} className="studio-cta btn-pill flex h-12 cursor-pointer items-center gap-2 px-6 text-sm outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2">
                     <Icon className="size-[1.125rem]" aria-hidden />
                     {action.label}
                 </button>
